@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic Tac Toe</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #667eea;
+            --secondary: #764ba2;
+            --accent: #4caf50;
+            --text: #333;
+            --bg-light: white;
+        }
+
+        body.dark-mode {
+            --text: #e0e0e0;
+            --bg-light: #2d3436;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            transition: filter 0.3s ease;
+        }
+
+        body.dark-mode {
+            background: linear-gradient(-45deg, #1a1a2e, #16213e, #0f3460, #533483);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        .container {
+            background: var(--bg-light);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            transition: all 0.3s ease;
+            max-width: 500px;
+            width: 90%;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: var(--text);
+            font-size: 2.5em;
+            margin: 0;
+            animation: bounce 0.6s ease;
+        }
+
+        .theme-toggle {
+            background: var(--primary);
+            border: none;
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.5em;
+            transition: all 0.3s ease;
+        }
+
+        .status {
+            font-size: 1.2em;
+            margin-bottom: 20px;
+            height: 30px;
+            color: var(--primary);
+            font-weight: bold;
+            transition: color 0.3s ease;
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+            font-size: 0.95em;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .score {
+            background: rgba(102, 126, 234, 0.1);
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-weight: bold;
+            border-left: 4px solid var(--primary);
+            transition: all 0.3s ease;
+        }
+
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(3, 100px);
+            grid-gap: 10px;
+            margin-bottom: 30px;
+            background: var(--primary);
+            padding: 12px;
+            border-radius: 15px;
+            justify-content: center;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .cell {
+            width: 100px;
+            height: 100px;
+            background: var(--bg-light);
+            border: none;
+            border-radius: 10px;
+            font-size: 2.5em;
+            font-weight: bold;
+            cursor: pointer;
+            color: var(--text);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cell.x {
+            color: var(--primary);
+            animation: popIn 0.3s ease;
+        }
+
+        .cell.o {
+            color: var(--secondary);
+            animation: popIn 0.3s ease;
+        }
+
+        .cell.winning {
+            animation: pulse 0.6s ease infinite;
+            background: rgba(76, 175, 80, 0.2);
+        }
+
+        .buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 1em;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            color: white;
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        .reset-btn {
+            background: var(--primary);
+            color: white;
+        }
+
+        .mode-btn {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .mode-btn.active {
+            background: var(--accent);
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.4);
+        }
+
+        .sound-toggle {
+            background: var(--primary);
+            color: white;
+            padding: 8px 16px;
+            font-size: 0.9em;
+        }
+
+        .winner-message {
+            font-size: 1.5em;
+            color: var(--accent);
+            font-weight: bold;
+            margin-top: 20px;
+            animation: slideIn 0.5s ease, bounce 0.6s ease 0.2s;
+        }
+
+        .moves-info {
+            color: var(--text);
+            font-size: 0.9em;
+            margin-top: 10px;
+            opacity: 0.8;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes popIn {
+            0% {
+                transform: scale(0.5);
+                opacity: 0;
+            }
+            70% {
+                transform: scale(1.1);
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(76, 175, 80, 0.7);
+            }
+            50% {
+                transform: scale(1.05);
+                box-shadow: 0 0 0 5px rgba(76, 175, 80, 0);
+            }
+        }
+
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .difficulty {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .difficulty label {
+            font-weight: bold;
+            color: var(--text);
+        }
+
+        .difficulty select {
+            padding: 8px 15px;
+            border-radius: 5px;
+            border: 2px solid var(--primary);
+            font-size: 1em;
+            cursor: pointer;
+            background: var(--bg-light);
+            color: var(--text);
+            transition: all 0.3s ease;
+        }
+
+        .particle {
+            position: fixed;
+            pointer-events: none;
+            font-size: 2em;
+            animation: particleFloat 1s ease-out forwards;
+        }
+
+        @keyframes particleFloat {
+            0% {
+                transform: translate(0, 0) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--tx), var(--ty)) scale(0);
+                opacity: 0;
+            }
+        }
+
+        .stats-btn {
+            background: var(--accent);
+            color: white;
+            padding: 8px 16px;
+            font-size: 0.9em;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background-color: var(--bg-light);
+            margin: 10% auto;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.3s ease;
+        }
+
+        .close {
+            color: var(--text);
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .stats-item {
+            text-align: left;
+            margin: 15px 0;
+            padding: 10px;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 8px;
+            color: var(--text);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎮 Tic Tac Toe</h1>
+            <button class="theme-toggle" id="themeToggle" title="Toggle Theme">🌙</button>
+        </div>
+        <div class="status" id="status">Player X's Turn</div>
+        
+        <div class="game-info">
+            <div class="score">
+                <div>Player X: <span id="playerScore">0</span></div>
+            </div>
+            <div class="score">
+                <div>AI O: <span id="aiScore">0</span></div>
+            </div>
+            <div class="score">
+                <div>Draws: <span id="drawScore">0</span></div>
+            </div>
+        </div>
+
+        <div class="game-board" id="gameBoard">
+            <button class="cell" data-index="0"></button>
+            <button class="cell" data-index="1"></button>
+            <button class="cell" data-index="2"></button>
+            <button class="cell" data-index="3"></button>
+            <button class="cell" data-index="4"></button>
+            <button class="cell" data-index="5"></button>
+            <button class="cell" data-index="6"></button>
+            <button class="cell" data-index="7"></button>
+            <button class="cell" data-index="8"></button>
+        </div>
+
+        <div class="difficulty">
+            <label for="difficulty">Difficulty:</label>
+            <select id="difficulty">
+                <option value="easy">Easy</option>
+                <option value="medium" selected>Medium</option>
+                <option value="hard">Hard</option>
+            </select>
+        </div>
+
+        <div class="buttons">
+            <button class="reset-btn" onclick="resetGame()">Reset Game</button>
+            <button class="mode-btn" id="modeBtn" onclick="toggleGameMode()">Play vs Player</button>
+            <button class="sound-toggle" id="soundToggle" onclick="toggleSound()">🔊 Sound ON</button>
+            <button class="stats-btn" onclick="showStats()">📊 Stats</button>
+        </div>
+
+        <div class="moves-info">
+            Moves: <span id="moveCount">0</span>
+        </div>
+
+        <div class="winner-message" id="winnerMessage"></div>
+    </div>
+
+    <!-- Stats Modal -->
+    <div id="statsModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeStats()">&times;</span>
+            <h2>📊 Game Statistics</h2>
+            <div class="stats-item">
+                <strong>Total Games Played:</strong> <span id="totalGames">0</span>
+            </div>
+            <div class="stats-item">
+                <strong>Your Wins:</strong> <span id="statPlayerWins">0</span>
+            </div>
+            <div class="stats-item">
+                <strong>AI Wins:</strong> <span id="statAiWins">0</span>
+            </div>
+            <div class="stats-item">
+                <strong>Draws:</strong> <span id="statDraws">0</span>
+            </div>
+            <div class="stats-item">
+                <strong>Win Rate:</strong> <span id="winRate">0</span>%
+            </div>
+            <button class="reset-btn" onclick="resetAllStats()" style="margin-top: 20px;">Clear All Stats</button>
+        </div>
+    </div>
+
+    <script>
+        let board = ['', '', '', '', '', '', '', '', ''];
+        let currentPlayer = 'X';
+        let gameActive = true;
+        let playerScore = 0;
+        let aiScore = 0;
+        let drawScore = 0;
+        let isAIMode = true;
+        let aiDifficulty = 'medium';
+        let soundEnabled = true;
+        let moveCount = 0;
+
+        const winningConditions = [
+            [0, 1, 2],
+            [3, 4, 5],
+            [6, 7, 8],
+            [0, 3, 6],
+            [1, 4, 7],
+            [2, 5, 8],
+            [0, 4, 8],
+            [2, 4, 6]
+        ];
+
+        const cells = document.querySelectorAll('.cell');
+        const statusDisplay = document.getElementById('status');
+        const winnerMessage = document.getElementById('winnerMessage');
+        const modeBtn = document.getElementById('modeBtn');
+        const difficultySelect = document.getElementById('difficulty');
+        const themeToggle = document.getElementById('themeToggle');
+        const soundToggle = document.getElementById('soundToggle');
+        const moveCountDisplay = document.getElementById('moveCount');
+        const statsModal = document.getElementById('statsModal');
+
+        // Load saved theme preference
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        if (savedTheme === 'dark') {
+            document.body.classList.add('dark-mode');
+            themeToggle.textContent = '☀️';
+        }
+
+        // Theme toggle
+        themeToggle.addEventListener('click', () => {
+            document.body.classList.toggle('dark-mode');
+            const isDark = document.body.classList.contains('dark-mode');
+            themeToggle.textContent = isDark ? '☀️' : '🌙';
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        });
+
+        // Sound toggle
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            soundToggle.textContent = soundEnabled ? '🔊 Sound ON' : '🔇 Sound OFF';
+            localStorage.setItem('soundEnabled', soundEnabled);
+        }
+
+        // Load sound preference
+        const savedSound = localStorage.getItem('soundEnabled');
+        if (savedSound === 'false') {
+            soundEnabled = false;
+            soundToggle.textContent = '🔇 Sound OFF';
+        }
+
+        // Play sound effects
+        function playSound(frequency = 800, duration = 100) {
+            if (!soundEnabled) return;
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.value = frequency;
+                oscillator.type = 'sine';
+                
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration / 1000);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + duration / 1000);
+            } catch (e) {
+                // AudioContext not supported
+            }
+        }
+
+        // Create particle effect
+        function createParticles(event, emoji = '✨') {
+            if (!soundEnabled) return;
+            for (let i = 0; i < 8; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                particle.textContent = emoji;
+                particle.style.left = event.pageX + 'px';
+                particle.style.top = event.pageY + 'px';
+                const angle = (Math.PI * 2 * i) / 8;
+                const distance = 100;
+                const tx = Math.cos(angle) * distance;
+                const ty = Math.sin(angle) * distance;
+                particle.style.setProperty('--tx', tx + 'px');
+                particle.style.setProperty('--ty', ty + 'px');
+                document.body.appendChild(particle);
+                setTimeout(() => particle.remove(), 1000);
+            }
+        }
+
+        // Initialize game
+        cells.forEach(cell => {
+            cell.addEventListener('click', handleCellClick);
+        });
+
+        difficultySelect.addEventListener('change', (e) => {
+            aiDifficulty = e.target.value;
+        });
+
+        function handleCellClick(e) {
+            const index = e.target.getAttribute('data-index');
+            
+            if (board[index] !== '' || !gameActive) return;
+
+            board[index] = currentPlayer;
+            e.target.textContent = currentPlayer;
+            e.target.classList.add(currentPlayer.toLowerCase());
+            moveCount++;
+            moveCountDisplay.textContent = moveCount;
+
+            playSound(800, 100);
+            createParticles(e, currentPlayer === 'X' ? '❌' : '⭕');
+
+            if (checkWinner()) {
+                gameActive = false;
+                highlightWinningCells();
+                if (currentPlayer === 'X') {
+                    statusDisplay.textContent = '🎉 Player X Wins!';
+                    playerScore++;
+                    playSound(1200, 200);
+                    createParticles(e, '🎉');
+                } else {
+                    statusDisplay.textContent = '🤖 AI O Wins!';
+                    aiScore++;
+                    playSound(600, 150);
+                }
+                winnerMessage.textContent = currentPlayer === 'X' ? 'You Won! 🎉' : 'AI Won! 🤖';
+                updateScores();
+                return;
+            }
+
+            if (checkDraw()) {
+                gameActive = false;
+                statusDisplay.textContent = "It's a Draw!";
+                winnerMessage.textContent = "It's a Draw! 🤝";
+                drawScore++;
+                playSound(800, 150);
+                updateScores();
+                return;
+            }
+
+            currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+            statusDisplay.textContent = currentPlayer === 'X' ? "Player X's Turn" : "Player O's Turn";
+
+            if (isAIMode && currentPlayer === 'O' && gameActive) {
+                setTimeout(aiMove, 600);
+            }
+        }
+
+        function highlightWinningCells() {
+            for (const condition of winningConditions) {
+                if (condition.every(idx => board[idx] === currentPlayer)) {
+                    condition.forEach(idx => {
+                        document.querySelector(`[data-index="${idx}"]`).classList.add('winning');
+                    });
+                    break;
+                }
+            }
+        }
+
+        function aiMove() {
+            let bestScore = -Infinity;
+            let bestMove = -1;
+
+            for (let i = 0; i < 9; i++) {
+                if (board[i] === '') {
+                    board[i] = 'O';
+                    let score = minimax(board, 0, false);
+                    board[i] = '';
+
+                    if (aiDifficulty === 'easy') {
+                        score = Math.random() * 100;
+                    } else if (aiDifficulty === 'medium' && Math.random() < 0.3) {
+                        score = Math.random() * 100;
+                    }
+
+                    if (score > bestScore) {
+                        bestScore = score;
+                        bestMove = i;
+                    }
+                }
+            }
+
+            if (bestMove !== -1) {
+                board[bestMove] = 'O';
+                const cell = document.querySelector(`[data-index="${bestMove}"]`);
+                cell.textContent = 'O';
+                cell.classList.add('o');
+                moveCount++;
+                moveCountDisplay.textContent = moveCount;
+
+                playSound(600, 100);
+                const rect = cell.getBoundingClientRect();
+                const event = new MouseEvent('click', {
+                    pageX: rect.left + rect.width / 2,
+                    pageY: rect.top + rect.height / 2
+                });
+                createParticles(event, '⭕');
+
+                if (checkWinner()) {
+                    gameActive = false;
+                    highlightWinningCells();
+                    statusDisplay.textContent = '🤖 AI O Wins!';
+                    aiScore++;
+                    winnerMessage.textContent = 'AI Won! 🤖';
+                    playSound(600, 150);
+                    updateScores();
+                    return;
+                }
+
+                if (checkDraw()) {
+                    gameActive = false;
+                    statusDisplay.textContent = "It's a Draw!";
+                    winnerMessage.textContent = "It's a Draw! 🤝";
+                    drawScore++;
+                    playSound(800, 150);
+                    updateScores();
+                    return;
+                }
+
+                currentPlayer = 'X';
+                statusDisplay.textContent = "Player X's Turn";
+            }
+        }
+
+        function minimax(board, depth, isMaximizing) {
+            if (checkWinnerFor('O')) return 10 - depth;
+            if (checkWinnerFor('X')) return depth - 10;
+            
+            let availableMoves = board.filter((cell, idx) => board[idx] === '').length;
+            if (availableMoves === 0) return 0;
+
+            if (isMaximizing) {
+                let bestScore = -Infinity;
+                for (let i = 0; i < 9; i++) {
+                    if (board[i] === '') {
+                        board[i] = 'O';
+                        let score = minimax(board, depth + 1, false);
+                        board[i] = '';
+                        bestScore = Math.max(score, bestScore);
+                    }
+                }
+                return bestScore;
+            } else {
+                let bestScore = Infinity;
+                for (let i = 0; i < 9; i++) {
+                    if (board[i] === '') {
+                        board[i] = 'X';
+                        let score = minimax(board, depth + 1, true);
+                        board[i] = '';
+                        bestScore = Math.min(score, bestScore);
+                    }
+                }
+                return bestScore;
+            }
+        }
+
+        function checkWinner() {
+            return winningConditions.some(condition => {
+                return condition.every(idx => board[idx] === currentPlayer);
+            });
+        }
+
+        function checkWinnerFor(player) {
+            return winningConditions.some(condition => {
+                return condition.every(idx => board[idx] === player);
+            });
+        }
+
+        function checkDraw() {
+            return board.every(cell => cell !== '');
+        }
+
+        function resetGame() {
+            board = ['', '', '', '', '', '', '', '', ''];
+            currentPlayer = 'X';
+            gameActive = true;
+            moveCount = 0;
+            statusDisplay.textContent = "Player X's Turn";
+            winnerMessage.textContent = '';
+            moveCountDisplay.textContent = '0';
+            
+            cells.forEach(cell => {
+                cell.textContent = '';
+                cell.classList.remove('x', 'o', 'winning');
+            });
+        }
+
+        function toggleGameMode() {
+            isAIMode = !isAIMode;
+            modeBtn.textContent = isAIMode ? 'Play vs AI' : 'Play vs Player';
+            modeBtn.classList.toggle('active', !isAIMode);
+            resetGame();
+        }
+
+        function updateScores() {
+            document.getElementById('playerScore').textContent = playerScore;
+            document.getElementById('aiScore').textContent = aiScore;
+            document.getElementById('drawScore').textContent = drawScore;
+            saveStats();
+        }
+
+        // Stats functionality
+        function showStats() {
+            updateStatsDisplay();
+            statsModal.style.display = 'block';
+        }
+
+        function closeStats() {
+            statsModal.style.display = 'none';
+        }
+
+        function updateStatsDisplay() {
+            const totalGames = playerScore + aiScore + drawScore;
+            const winRate = totalGames > 0 ? Math.round((playerScore / totalGames) * 100) : 0;
+            
+            document.getElementById('totalGames').textContent = totalGames;
+            document.getElementById('statPlayerWins').textContent = playerScore;
+            document.getElementById('statAiWins').textContent = aiScore;
+            document.getElementById('statDraws').textContent = drawScore;
+            document.getElementById('winRate').textContent = winRate;
+        }
+
+        function resetAllStats() {
+            if (confirm('Are you sure you want to clear all statistics?')) {
+                playerScore = 0;
+                aiScore = 0;
+                drawScore = 0;
+                updateScores();
+                updateStatsDisplay();
+                playSound(800, 150);
+            }
+        }
+
+        // Save and load stats from localStorage
+        function saveStats() {
+            localStorage.setItem('playerScore', playerScore);
+            localStorage.setItem('aiScore', aiScore);
+            localStorage.setItem('drawScore', drawScore);
+        }
+
+        function loadStats() {
+            playerScore = parseInt(localStorage.getItem('playerScore')) || 0;
+            aiScore = parseInt(localStorage.getItem('aiScore')) || 0;
+            drawScore = parseInt(localStorage.getItem('drawScore')) || 0;
+            updateScores();
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            if (event.target == statsModal) {
+                statsModal.style.display = 'none';
+            }
+        }
+
+        // Load stats on page load
+        loadStats();
+    </script>
+</body>
+</html>
